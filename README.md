@@ -1,17 +1,10 @@
 # 第 N009 组 · Countering Neural Audio Codec Distortions in Watermarking with Adaptive Restorations
 
-**声印实验室 Soundprint Lab**　·　何昊东独立完成　·　[下载运行包](https://pan.quark.cn/s/133585aa89de)（QZvs）　·　[实验分析](docs/soundprint/analysis.md)　·　[逐条复核](docs/soundprint/研究记录.md) · [五项补充研究](docs/soundprint/evidence/README.md)
+**声印实验室 Soundprint Lab** · [下载运行包](https://pan.quark.cn/s/133585aa89de)（提取码 QZvs） · [实验记录](docs/soundprint/研究记录.md) · [补充实验](docs/soundprint/evidence/README.md)
 
-**30 位实验揭示了逐位准确与整条识别的差异。** DAC 扩展解码有 444/1,310 条完整读回（33.89%），EnCodec 虽读对 71.42% 的位，却没有一条全部正确。扩展解码单独评估，不归入恢复网络的收益。
+音频压缩后，水印只错一位，能算恢复成功吗？如果要靠整串消息匹配版权标识，这条音频就无法通过核验。因此我在复现时同时记录了两个结果：每一位读得准不准，以及整条消息能不能原样读回。
 
-**压缩后，水印还能完整读回吗？** 在 1,310 条 LJSpeech 留出音频上，DAC 10 位第 16 轮采用 25% 混合恢复，完整读回从 **256 条增至 316 条**（19.54% → 24.12%）。其中 90 条由错变对，30 条由对变错，净增 60 条。该轮次是已观察的结果，存在选参偏差。
-
-|交付内容|如何核对|
-|---|---|
-|13,100 条音频，两个压缩器，10 位与 30 位两条路线|[数据划分与实验边界](docs/soundprint/研究记录.md)|
-|累计核实 118 个训练轮次，30 位 66 轮、10 位 52 轮；12 组推理权重|[30 位逐轮索引](docs/soundprint/epochs30.csv) · [训练曲线](docs/soundprint/validation.svg) · [权重校验表](docs/soundprint/weights.csv)|
-|30 位留出 2,620 条，8 条读回路径|[DAC 30 位](docs/soundprint/dac30.jsonl) · [EnCodec 30 位](docs/soundprint/encodec30.jsonl)|
-|10 位留出 2,620 条，10 条读回路径|[DAC](docs/soundprint/dac.jsonl) · [EnCodec](docs/soundprint/encodec.jsonl) · [统计复算](tests/soundprint.test.js)|
+以 DAC 压缩的 10 位水印为例。1,310 条留出音频中，直接解码有 256 条全对。用第 16 轮模型混合恢复后，90 条从有错变为全对，另有 30 条从全对变为有错，最终全对 316 条。这个轮次是在查看过留出结果后选来展示的，下面另列第 20 轮的同轮对照。
 
 ### 首次运行 · Windows x64
 
@@ -23,15 +16,14 @@
 
 ## 1. 小组与项目
 
-声印实验室 Soundprint Lab
 
-**N009 · 何昊东（独立完成）**　|　方法 ID `soundprint`　|　v1.0.0　|　内容水印
+何昊东（N009，个人项目） · 内容水印 · 方法 ID `soundprint` · v1.0.0
 
-音频经过神经编解码器后，即使仍能听懂，水印也可能无法完整读回。本项目用同一条音频追踪从嵌入到压缩、恢复和解码的每一位变化。
+[GitHub 用户 hhd62409-bit](https://github.com/hhd62409-bit) · [本组 Fork](https://github.com/hhd62409-bit/algorithm_research_frontend) · [提交分支 soundprint-submission](https://github.com/hhd62409-bit/algorithm_research_frontend/tree/soundprint-submission)
+
+我从 Timbre 的预训练权重开始，复现压缩后的频谱恢复过程，比较 EnCodec 和 DAC 两种压缩条件，并把推理服务接入课程平台。项目中使用了 Codex 辅助编写和调试代码、管理实验、复算数据及整理文档。
 
 [方法配置](public/methods/soundprint.json) · [HTTP 服务](algorithms/soundprint/serve.py) · [推理代码](algorithms/soundprint/core/) · [实验设计与结果](docs/soundprint/研究记录.md) · [真实样例](public/samples/soundprint/) · [课程平台操作说明](docs/使用说明.md)
-
-[GitHub 用户 hhd62409-bit](https://github.com/hhd62409-bit) · [本组 Fork](https://github.com/hhd62409-bit/algorithm_research_frontend) · [提交分支 soundprint-submission](https://github.com/hhd62409-bit/algorithm_research_frontend/tree/soundprint-submission)。何昊东独立负责论文分析、数据准备、模型训练与评估、华为云部署、自研工作台和课程平台接入。
 
 启动本地服务后，从[课程方法页](http://127.0.0.1:5173/#/methods/soundprint)选择「运行方法」完成上传、处理和下载，或点「进入专业实验室」在新标签页分析波形、频谱与逐位变化。两个入口共用推理服务，独立选择音频和参数，不自动同步。
 
@@ -54,34 +46,21 @@
 
 ## 3. 本组实现内容
 
-|工作|完成情况与复核入口|
-|---|---|
-|30 位水印|接入嵌入、压缩器识别、专家恢复与扩展解码。[推理实现](algorithms/soundprint/core/)|
-|10 位全量训练|两台华为云 T4，10,480 条训练、1,310 条验证、1,310 条留出。两个压缩器各从第 14 轮分出 L1 和联合损失两条路径，分别续训 6 轮，共计 52 个训练轮次。[训练记录](docs/soundprint/curves.csv)|
-|实验界面|[专业工作台](algorithms/soundprint/studio/)与[课程平台入口](src/pages/MethodPage.jsx)共用 CPU 服务。平台保留原始标准流程。|
+### 为什么保留两种水印长度
 
-- 另完成 1×1 瓶颈结构试验、纯恢复和混合恢复对照、第 14 轮起的联合损失消融及错误位迁移分析。两种压缩器各有 10 / 30 位、每种组合 3 个可选轮次。联合损失保留为研究对照，未上架。
+最初使用的 Timbre 权重接收并输出 30 位消息。在 EnCodec 实验里，扩展解码读对了 71.42% 的位，但 1,310 条消息中没有一条全对。我回头核对了模型的输入输出维度和论文中的位长说明。论文没有给出足以确认所用位长的信息，所以我保留了 30 位结果，又用配套的 10 位嵌入器和解码器重建缓存。两组实验同时换了权重，不能把结果差异全部归因于位长。[配置核查](docs/soundprint/evidence/04-model.md)
 
-### 30 位训练工作量
+### 为什么比较两种损失函数
 
-|30 位训练路径|计入轮次|计数依据|
-|---|---:|---|
-|EnCodec 专家 · 频谱 L1|27|第 1–27 轮。最低验证损失出现在第 26 轮，工作台保留第 26 轮。|
-|DAC 专家 · 频谱 L1|20|第 1–20 轮。依据逐轮记录，不按权重文件名累计。|
-|加入解码损失的独立分支|4|各自从第 5 轮出发，仅计第 6、7 轮。|
-|CNN 结构对照|10|每种压缩器独立训练 5 轮。|
-|共享恢复模型|5|同一模型覆盖两种压缩器，只计一次。|
-|合计|**66**|47 轮主线，19 轮分支及对照。|
+在 64 条 EnCodec 验证音频上，恢复后的频谱误差全部降低，其中 29 条却比恢复前读错了更多位。这让我想检验一个问题：如果训练时直接惩罚解码错误，能否多恢复几条完整消息？
 
-[补充实验](docs/soundprint/evidence/README.md)另整理 12,366 条历史记录，覆盖五档码率、四条压缩链路、换消息配对和频谱诊断。跨表共 17,606 条记录，含重复音频与对照条件。64 条验证音频频谱误差均下降，其中 29 条解码退化。
+10 位实验中，我让每种压缩器的两个分支从同一份第 14 轮权重出发。一个分支继续优化频谱 L1，另一个加入解码损失，各训练 6 轮。到第 20 轮，两种压缩器的联合损失分支都落后于 L1 分支，演示系统因此保留 L1 模型。[逐条诊断](docs/soundprint/evidence/03-diagnosis.md) · [对照分析](docs/soundprint/analysis.md)
 
-118 是不同模型、分支的训练轮次之和，不代表单个模型的训练长度。两种位长共 5,240 条记录，对应同一批 1,310 条语音的四种条件。[计数方法与验证边界](docs/soundprint/研究记录.md)
+### 训练和运行环境
 
-### 研究演进
+两台华为云 T4 分别承担两种压缩器的实验。LJSpeech 的 13,100 条音频按 10,480 / 1,310 / 1,310 划分为训练、验证和留出集。30 位主线及对照合计 66 轮，10 位各分支合计 52 轮，共 118 个训练轮次。每个模型的实际训练长度见[30 位索引](docs/soundprint/epochs30.csv)和[10 位训练记录](docs/soundprint/curves.csv)。
 
-1. **30 位探索**　对照直接解码、自动路由恢复和扩展读回。历史 DAC 扩展路径完整读回 444/1,310，EnCodec 同路径为 0/1,310。扩展解码直接读取压缩谱特征，单列统计。
-2. **10 位全量训练**　更换配套嵌入器与解码器，核查 1×1 瓶颈结构，重新生成缓存。第 14 轮后每种压缩器分别续训两条分支。每个检查点的两种恢复比例共用权重。
-3. **配对验证与交付**　逐条追踪新增和丢失，核查 CPU 与云端样例，保留真实退化案例。12 组权重覆盖两种位长及两种压缩器，每种组合 3 轮。
+[课程入口](src/pages/MethodPage.jsx)和[专业工作台](algorithms/soundprint/studio/)共用[推理服务](algorithms/soundprint/core/)。每种压缩器和位长组合保留三个可选轮次。[模型清单](docs/soundprint/weights.csv)
 
 ![验证集曲线，左侧 DAC，右侧 EnCodec，纵轴量程不同](docs/soundprint/validation.svg)
 
@@ -197,6 +176,9 @@ npm.cmd run build
 - 已通过生产构建、浏览器载入样例和下载 JSON、错误位长、非法权重及损坏音频拒绝测试。云服务器已请求关机。服务仅在本机启动期间可用，一次一个任务；浏览器取消不会中止正在执行的推理。临时音频随请求结束删除，最近 16 组结果在内存中保存，停止服务即清空。
 
 ## 9. 附加文档
+
+- 逐条读回记录按位长和压缩器分开保存。[30 位 DAC](docs/soundprint/dac30.jsonl) · [30 位 EnCodec](docs/soundprint/encodec30.jsonl) · [10 位 DAC](docs/soundprint/dac.jsonl) · [10 位 EnCodec](docs/soundprint/encodec.jsonl)
+- [码率、连续转码和换消息实验](docs/soundprint/evidence/README.md) · [云端部署记录](docs/soundprint/evidence/05-cloud.md)
 
 - [问题、改进与对照分析](docs/soundprint/analysis.md) · [图表生成脚本](docs/soundprint/figures.py) · [安装及启动逻辑](algorithms/soundprint/launch.py)
 
