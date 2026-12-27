@@ -1,6 +1,6 @@
 # 第 N009 组 · Countering Neural Audio Codec Distortions in Watermarking with Adaptive Restorations
 
-**声印实验室 Soundprint Lab** · [下载运行包](https://pan.quark.cn/s/133585aa89de)（提取码 QZvs） · [实验记录](docs/soundprint/研究记录.md) · [补充实验](docs/soundprint/evidence/README.md)
+**声印实验室 Soundprint Lab** · [查看作品集（PDF，10 页）](docs/soundprint/Soundprint-Lab-Portfolio.pdf) · [下载运行包](https://pan.quark.cn/s/133585aa89de)（提取码 QZvs） · [实验记录](docs/soundprint/研究记录.md) · [补充实验](docs/soundprint/evidence/README.md)
 
 音频压缩后，水印只错一位，能算恢复成功吗？如果要靠整串消息匹配版权标识，这条音频就无法通过核验。因此我在复现时同时记录了两个结果：每一位读得准不准，以及整条消息能不能原样读回。
 
@@ -177,6 +177,7 @@ npm.cmd run build
 
 ## 9. 附加文档
 
+- [声印实验室作品集（PDF）](docs/soundprint/Soundprint-Lab-Portfolio.pdf)：从一条录音的逐位核验出发，介绍 30 位与 10 位水印实验、118 轮训练、恢复效果对照和系统实现。
 - 逐条读回记录按位长和压缩器分开保存。[30 位 DAC](docs/soundprint/dac30.jsonl) · [30 位 EnCodec](docs/soundprint/encodec30.jsonl) · [10 位 DAC](docs/soundprint/dac.jsonl) · [10 位 EnCodec](docs/soundprint/encodec.jsonl)
 - [码率、连续转码和换消息实验](docs/soundprint/evidence/README.md) · [云端部署记录](docs/soundprint/evidence/05-cloud.md)
 
